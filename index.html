@@ -3,125 +3,201 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2219">
 <title>Menu wigilijne</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: one-column ballot: who are you -> dishes by course -> fixed save bar; live results below */
+/* Layout: winter night (single festive theme): garland + title, tabs "Mój głos" / "Podgląd głosów",
+   name picker as modal (bottom sheet on phones), fixed save bar; snowfall canvas behind everything */
 :root {
-  --bg: #F1F5F2; --surface: #FFFFFF; --fg: #16251E; --muted: #5A6A62; --line: #D5DED8;
-  --accent: #A3223A; --accent-soft: #F7E4E8; --on-accent: #FFFFFF; --gold: #A87B22; --gold-soft: #F4EAD3;
-  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --night: #0B2219; --pine: #123326; --pine-2: #1A4433; --snow: #F4F1EA; --muted: #A9C2B5;
+  --line: rgba(244, 241, 234, 0.14); --berry: #D8354C; --berry-soft: rgba(216, 53, 76, 0.2);
+  --gold: #E8BC52; --gold-soft: rgba(232, 188, 82, 0.16); --on-berry: #FFFFFF;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) { :root {
-  --bg: #0D1713; --surface: #15221C; --fg: #E6EEE9; --muted: #9BAEA4; --line: #283A32;
-  --accent: #E8667B; --accent-soft: #3A1D25; --on-accent: #1B0A0F; --gold: #DDB25A; --gold-soft: #33290F;
-  color-scheme: dark } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body);
+html { background: var(--night); }
+body { margin: 0; min-height: 100dvh; color: var(--snow); font: 16px/1.5 var(--font-body);
+  background: radial-gradient(120% 60% at 50% 0%, #1D5039 0%, var(--night) 65%) fixed, var(--night);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: calc(32px + env(safe-area-inset-top, 0px)) 140px; }
+  padding-block: calc(8px + env(safe-area-inset-top, 0px)) 150px; }
 [hidden] { display: none !important; }
-.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 32px; }
-h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
-h2 { font-size: 1.15rem; font-weight: 600; }
-.eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-header { display: grid; gap: 12px; }
-header p { margin: 0; max-width: 60ch; color: var(--muted); }
-.stat { font-weight: 600; color: var(--fg) !important; font-variant-numeric: tabular-nums; }
-.note { padding: 12px 14px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--line); }
-.done { padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); font-weight: 500; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; display: grid; gap: 24px; }
 
+/* Garland */
+.garland { display: flex; justify-content: space-between; height: 44px; margin: 0 -8px; }
+.garland i { width: 10px; height: 14px; border-radius: 50% 50% 45% 45%; background: var(--c); box-shadow: 0 0 10px 2px var(--c);
+  transform: translateY(var(--y)); animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes twinkle { 50% { opacity: .35; box-shadow: 0 0 2px 0 var(--c); } }
+
+header { display: grid; gap: 10px; text-align: center; justify-items: center; }
+.eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; font-weight: 700; }
+h1 { font-size: clamp(2.1rem, 8vw, 3.4rem); line-height: 1.05; }
+h1 em { color: var(--gold); }
+h2 { font-size: 1.3rem; }
+header p { margin: 0; max-width: 52ch; color: var(--muted); }
+.who { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 8px 8px 8px 16px;
+  border-radius: 999px; background: var(--pine); border: 1px solid var(--line); }
+.who b { color: var(--snow); }
+.stat { font-variant-numeric: tabular-nums; font-size: 0.9rem; color: var(--muted); }
+
+.note { padding: 12px 14px; border-radius: 12px; background: var(--gold-soft); border: 1px solid var(--gold); }
+.done { padding: 14px 16px; border-radius: 12px; background: var(--berry-soft); border: 1px solid var(--berry); }
+
+/* Tabs */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--pine); border: 1px solid var(--line); }
+.tabs button { border: 0; background: transparent; color: var(--muted); padding: 10px 12px; }
+.tabs button[aria-selected="true"] { background: var(--berry); color: var(--on-berry); }
+.seg { display: inline-grid; grid-auto-flow: column; gap: 4px; padding: 3px; border-radius: 999px; border: 1px solid var(--line); justify-self: start; }
+.seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 14px; font-size: 0.85rem; }
+.seg button[aria-selected="true"] { background: var(--pine-2); color: var(--snow); }
+
+/* Ballot */
+.view { display: grid; gap: 28px; }
 .block { display: grid; gap: 10px; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .head span { color: var(--muted); font-size: 0.85rem; }
-.guests { display: flex; flex-wrap: wrap; gap: 8px; }
-.guest { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; font-weight: 500; }
-.guest input { position: absolute; opacity: 0; pointer-events: none; }
-.guest:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.guest:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.guest:has(input:disabled) { cursor: default; opacity: .55; }
-.guest small { font-weight: 400; font-size: 0.8rem; }
-
-#ballot { display: grid; gap: 28px; }
 .dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
-.dish { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--surface); cursor: pointer; transition: border-color .15s, background .15s; min-width: 0; }
-.dish input { appearance: none; flex: none; width: 20px; height: 20px; border: 2px solid var(--muted); border-radius: 5px; margin: 0; display: grid; place-content: center; cursor: inherit; }
-.dish input::after { content: ""; width: 10px; height: 6px; border: solid var(--on-accent); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
-.dish input:checked { background: var(--accent); border-color: var(--accent); }
+.dish { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: color-mix(in srgb, var(--pine) 88%, transparent); cursor: pointer; transition: border-color .15s, background .15s; min-width: 0;
+  -webkit-tap-highlight-color: transparent; }
+.dish input { appearance: none; flex: none; width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: 6px; margin: 0; display: grid; place-content: center; cursor: inherit; }
+.dish input::after { content: ""; width: 11px; height: 6px; border: solid var(--on-berry); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+.dish input:checked { background: var(--berry); border-color: var(--berry); }
 .dish input:checked::after { opacity: 1; }
-.dish:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.dish:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.dish:has(input:disabled) { cursor: default; opacity: .6; }
+.dish:has(input:checked) { border-color: var(--berry); background: var(--berry-soft); }
+.dish:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.dish:has(input:disabled) { cursor: default; opacity: .55; }
 
-.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line);
+/* Save bar */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: color-mix(in srgb, var(--night) 92%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--line);
   padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.bar-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.bar-text { min-width: 0; }
-.bar-text b { font-variant-numeric: tabular-nums; }
-.bar-text small { display: block; color: var(--muted); }
-button { font: 600 0.95rem var(--font-body); border-radius: 999px; padding: 10px 20px; cursor: pointer; border: 1px solid transparent; }
-.primary { background: var(--accent); color: var(--on-accent); }
-.ghost { background: transparent; color: var(--fg); border-color: var(--line); justify-self: start; }
+.bar-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bar-text { min-width: 0; font-size: 0.95rem; }
+.bar-text b { font-variant-numeric: tabular-nums; color: var(--gold); }
+.bar-text small { display: block; color: var(--muted); font-size: 0.8rem; }
+button { font: 600 0.95rem var(--font-body); border-radius: 999px; padding: 11px 20px; cursor: pointer; border: 1px solid transparent; -webkit-tap-highlight-color: transparent; }
+.primary { background: var(--berry); color: var(--on-berry); flex: none; }
+.ghost { background: transparent; color: var(--snow); border-color: var(--line); }
+.small { padding: 6px 14px; font-size: 0.85rem; }
 button:disabled { opacity: .45; cursor: not-allowed; }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-.results { display: grid; gap: 16px; }
-.rank { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+/* Preview */
+.rank { display: grid; gap: 14px; list-style: none; margin: 0; padding: 0; }
 .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; }
 .row .name { min-width: 0; font-weight: 500; }
-.row .name small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.row .name small { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; }
 .row .num { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.85rem; }
 .track { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.fill { height: 100%; background: var(--berry); border-radius: 4px; }
 .row.top .fill { background: var(--gold); }
-.row.zero { opacity: .55; }
-.cut { display: flex; align-items: center; gap: 10px; color: var(--gold); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.row.zero { opacity: .5; }
+.names { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; background: var(--pine-2); color: var(--snow); }
+.cut { display: flex; align-items: center; gap: 10px; color: var(--gold); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .cut::before, .cut::after { content: ""; flex: 1; height: 1px; background: var(--gold); opacity: .5; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.person { padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--pine) 88%, transparent); border: 1px solid var(--line); display: grid; gap: 8px; min-width: 0; }
+.person h3 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; gap: 8px; }
+.person h3 span { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+.person ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+.waiting { color: var(--muted); font-size: 0.9rem; }
+
+/* Name picker modal */
+.modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(4, 14, 10, 0.72);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { width: min(100%, 520px); max-height: 85dvh; overflow-y: auto; background: var(--pine); border: 1px solid var(--line); border-radius: 20px;
+  padding: 24px; display: grid; gap: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); position: relative; }
+.sheet::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 20px 20px 0 0;
+  background: repeating-linear-gradient(90deg, var(--berry) 0 14px, var(--snow) 14px 28px); }
+.sheet p { margin: 0; color: var(--muted); }
+.group { display: grid; gap: 8px; }
+.group h3 { margin: 0; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--pine-2); color: var(--snow); border: 1px solid var(--line); padding: 10px 16px; font-weight: 500; }
+.chip.voted { background: transparent; }
+.chip.voted::before { content: "✓ "; color: var(--gold); }
+.chip.current { border-color: var(--gold); }
+.empty { color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 600px) {
+  .modal { place-items: end center; padding: 0; }
+  .sheet { width: 100%; border-radius: 20px 20px 0 0; padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .bar-text small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
 <div class="wrap">
+  <div class="garland" id="garland" aria-hidden="true"></div>
   <header>
     <div class="eyebrow">Wigilia 2026</div>
-    <h1>Co stawiamy na stole?</h1>
-    <p>Wybierz swoje imię i zaznacz wszystkie dania, które chcesz zobaczyć na Wigilii. Każdy ma jeden głos i może go później zmienić: wystarczy znów wybrać swoje imię.</p>
-    <p class="stat" id="count">Wczytuję głosy…</p>
+    <h1>Co stawiamy <em>na stole?</em></h1>
+    <p>Zaznacz wszystkie dania, które chcesz zobaczyć na Wigilii. Każdy ma jeden głos i może go później zmienić.</p>
+    <div class="who" id="who" hidden><span>Głosujesz jako <b id="who-name"></b></span><button type="button" class="ghost small" id="change">Zmień</button></div>
+    <div class="stat" id="count">Wczytuję głosy…</div>
   </header>
-  <div id="note" class="note" hidden></div>
-  <div id="done" class="done" hidden></div>
 
-  <section class="block">
-    <div class="head"><h2>Kim jesteś?</h2><span id="guest-sum"></span></div>
-    <div class="guests" id="guests"></div>
+  <div id="note" class="note" hidden></div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-vote" aria-selected="true">Mój głos</button>
+    <button type="button" role="tab" id="tab-preview" aria-selected="false">Podgląd głosów</button>
+  </div>
+
+  <section id="view-vote" class="view">
+    <div id="done" class="done" hidden></div>
+    <form id="ballot" class="view"></form>
   </section>
 
-  <form id="ballot"></form>
-
-  <button type="button" class="ghost" id="show-results">Pokaż wyniki</button>
-  <section id="results" class="results" hidden>
-    <div class="head"><h2>Wyniki</h2><span id="res-sum"></span></div>
-    <ol id="rank" class="rank"></ol>
+  <section id="view-preview" class="view" hidden>
+    <div class="seg" role="tablist">
+      <button type="button" id="by-dish" aria-selected="true">Według dań</button>
+      <button type="button" id="by-person" aria-selected="false">Według osób</button>
+    </div>
+    <div id="prev-dish" class="block">
+      <div class="head"><h2>Ranking dań</h2><span id="res-sum"></span></div>
+      <ol id="rank" class="rank"></ol>
+    </div>
+    <div id="prev-person" class="block" hidden>
+      <div class="head"><h2>Kto co wybrał</h2><span id="people-sum"></span></div>
+      <div id="people" class="people"></div>
+      <div id="waiting" class="waiting"></div>
+    </div>
   </section>
 </div>
 
-<div class="bar" id="bar">
+<div class="bar" id="bar" hidden>
   <div class="bar-in">
     <div class="bar-text" id="bar-text"></div>
     <button type="button" class="primary" id="go" disabled>Oddaj głos</button>
   </div>
 </div>
 
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="sheet">
+    <h2 id="modal-title">Kim jesteś?</h2>
+    <p>Wybierz swoje imię. Jeśli już głosowałeś, możesz zmienić swój wybór.</p>
+    <div class="group"><h3 id="g-todo-h">Jeszcze nie głosowali</h3><div class="chips" id="g-todo"></div></div>
+    <div class="group"><h3 id="g-done-h">Już zagłosowali</h3><div class="chips" id="g-done"></div></div>
+    <button type="button" class="ghost" id="just-look">Tylko podejrzę głosy</button>
+  </div>
+</div>
+
 <script>
 // ---- Configuration ----
 const SUPABASE_URL = "https://abhkwhycbcsmhtznupzn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_9-hX1vWeduTIDTXpwET2bQ_P7XUw45J"; // publishable key: public by design, access limited by the SQL in supabase.sql
+const SUPABASE_KEY = "sb_publishable_9-hX1vWeduTIDTXpwET2bQ_P7XUw45J"; // publishable key: public by design, access limited by supabase.sql
 const GUESTS = ["Artur K.", "Artur N.", "Damian Ł.", "Dominik R.", "Dominik S.", "Kamil K.", "Łukasz K.", "Michał S.", "Patryk K.", "Tomasz T."];
 // -----------------------
 
@@ -136,9 +212,11 @@ const COURSES = [
     ["sledzie-kaszubsku", "Śledzie po kaszubsku"], ["sledzie-pierzynka", "Śledzie pod pierzynką"],
     ["sledzie-wegiersku", "Śledzie po węgiersku"]] },
   { name: "Ryby na ciepło", dishes: [["karp-saute", "Karp smażony sauté"], ["losos-grill", "Filet z łososia grillowany"]] },
-  { name: "Pierogi, uszka i kapusta", dishes: [
-    ["pierogi", "Pierogi z kapustą i grzybami"], ["krokiety", "Krokiety z kapustą i grzybami"],
-    ["uszka", "Uszka z kapustą i grzybami"], ["kapusta", "Kapusta wigilijna"]] },
+  { name: "Pierogi", dishes: [
+    ["pierogi-ruskie", "Pierogi ruskie"], ["pierogi", "Pierogi z kapustą i grzybami"],
+    ["pierogi-miesne", "Pierogi mięsne"], ["pierogi-z-serem", "Pierogi z serem"]] },
+  { name: "Uszka, krokiety i kapusta", dishes: [
+    ["uszka", "Uszka z kapustą i grzybami"], ["krokiety", "Krokiety z kapustą i grzybami"], ["kapusta", "Kapusta wigilijna"]] },
   { name: "Mięsa i pasztet", dishes: [
     ["indyk-malaga", "Indyk w maladze"], ["schab-warszawsku", "Schab po warszawsku"],
     ["schab-sliwka", "Pieczony schab ze śliwką"], ["karkowka", "Karkówka pieczona"],
@@ -146,7 +224,8 @@ const COURSES = [
   { name: "Sałatki", dishes: [["salatka-jarzynowa", "Sałatka jarzynowa"], ["salatka-sledziowa", "Sałatka śledziowa"], ["salatka-tunczyk", "Sałatka z tuńczykiem"]] },
 ];
 const DISHES = new Map();
-COURSES.forEach(c => c.dishes.forEach(([id, name]) => DISHES.set(id, { name, course: c.name })));
+const ORDER = [];
+COURSES.forEach(c => c.dishes.forEach(([id, name]) => { DISHES.set(id, { name, course: c.name }); ORDER.push(id); }));
 const TOTAL = DISHES.size;
 const STORE_KEY = "wigilia-2026-glos";
 
@@ -158,25 +237,26 @@ function pl(n, one, few, many) {
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function note(text) { $("note").textContent = text || ""; $("note").hidden = !text; }
-
-function loadMine() { try { const g = localStorage.getItem(STORE_KEY); return GUESTS.includes(g) ? g : null; } catch { return null; } }
-function saveMine(g) { try { localStorage.setItem(STORE_KEY, g); } catch {} }
+function remember(g) { try { localStorage.setItem(STORE_KEY, g); } catch {} }
+function remembered() { try { const g = localStorage.getItem(STORE_KEY); return GUESTS.includes(g) ? g : null; } catch { return null; } }
 
 let votes = new Map();   // guest -> dishes[]
-let loaded = false, saving = false, showResults = false;
-let guest = loadMine();  // name this browser voted as, preselected for convenience
+let loaded = false, saving = false;
+let guest = null, view = "vote", prevMode = "dish";
 const picks = new Set();
-let picksFromServer = false;
 function loadPicks() { picks.clear(); (votes.get(guest) || []).forEach(d => picks.add(d)); }
 
 // ---- Static UI ----
-const gWrap = $("guests");
-GUESTS.forEach((name, i) => {
-  const lab = el("label", "guest");
-  const r = document.createElement("input"); r.type = "radio"; r.name = "guest"; r.id = "g-" + i; r.value = name;
-  lab.append(r, el("span", null, name), el("small"));
-  gWrap.append(lab);
-});
+const garland = $("garland");
+const bulbColors = ["var(--berry)", "var(--gold)", "#5FB38A", "#9CC7F0"];
+for (let i = 0; i < 22; i++) {
+  const b = document.createElement("i");
+  b.style.setProperty("--c", bulbColors[i % 4]);
+  b.style.setProperty("--y", (Math.sin(i / 21 * Math.PI) * 22 + 4).toFixed(1) + "px");
+  b.style.setProperty("--d", (i * 0.37 % 2.4).toFixed(2) + "s");
+  garland.append(b);
+}
+
 const form = $("ballot");
 COURSES.forEach(c => {
   const sec = el("section", "block");
@@ -191,16 +271,45 @@ COURSES.forEach(c => {
   sec.append(head, grid); form.append(sec);
 });
 const boxes = [...form.querySelectorAll("input[type=checkbox]")];
-const radios = [...gWrap.querySelectorAll("input[type=radio]")];
 form.addEventListener("submit", e => e.preventDefault());
-
 form.addEventListener("change", e => {
   if (e.target.type !== "checkbox") return;
   e.target.checked ? picks.add(e.target.value) : picks.delete(e.target.value);
   render();
 });
-gWrap.addEventListener("change", e => { guest = e.target.value; if (votes.has(guest)) loadPicks(); render(); });
-$("show-results").addEventListener("click", () => { showResults = true; render(); });
+
+// ---- Modal ----
+function openModal() { $("modal").hidden = false; document.body.style.overflow = "hidden"; renderModal(); }
+function closeModal() { $("modal").hidden = true; document.body.style.overflow = ""; }
+function pick(name) {
+  guest = name; remember(name);
+  if (votes.has(name)) loadPicks(); else picks.clear();
+  view = "vote"; closeModal(); render(); window.scrollTo({ top: 0 });
+}
+function renderModal() {
+  const todo = GUESTS.filter(g => !votes.has(g)), done = GUESTS.filter(g => votes.has(g));
+  const mine = guest || remembered();
+  [["g-todo", todo, false], ["g-done", done, true]].forEach(([id, list, voted]) => {
+    const box = $(id); box.textContent = "";
+    if (!loaded) { box.append(el("span", "empty", "Wczytuję…")); return; }
+    if (!list.length) { box.append(el("span", "empty", voted ? "Jeszcze nikt." : "Wszyscy już zagłosowali.")); return; }
+    list.forEach(g => {
+      const b = el("button", "chip" + (voted ? " voted" : "") + (g === mine ? " current" : ""), g);
+      b.type = "button"; b.addEventListener("click", () => pick(g)); box.append(b);
+    });
+  });
+  $("g-todo-h").textContent = `Jeszcze nie głosowali (${todo.length})`;
+  $("g-done-h").textContent = `Już zagłosowali (${done.length})`;
+}
+$("change").addEventListener("click", openModal);
+$("just-look").addEventListener("click", () => { view = "preview"; closeModal(); render(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").hidden && guest) closeModal(); });
+
+// ---- Tabs ----
+$("tab-vote").addEventListener("click", () => { view = "vote"; if (!guest) openModal(); render(); });
+$("tab-preview").addEventListener("click", () => { view = "preview"; render(); });
+$("by-dish").addEventListener("click", () => { prevMode = "dish"; render(); });
+$("by-person").addEventListener("click", () => { prevMode = "person"; render(); });
 $("go").addEventListener("click", save);
 
 // ---- Data ----
@@ -217,12 +326,14 @@ async function refresh() {
     const rows = await api("votes?select=guest,dishes");
     votes = new Map(rows.filter(r => GUESTS.includes(r.guest) && Array.isArray(r.dishes))
       .map(r => [r.guest, [...new Set(r.dishes.filter(d => DISHES.has(d)))]]));
+    const first = !loaded;
     loaded = true;
     if ($("note").dataset.kind === "load") { note(""); delete $("note").dataset.kind; }
-    if (guest && votes.has(guest) && !picksFromServer && picks.size === 0) { loadPicks(); picksFromServer = true; }
+    if (first && guest && votes.has(guest) && picks.size === 0) loadPicks();
   } catch {
     if (!loaded) { note("Nie udało się pobrać głosów. Sprawdź połączenie i odśwież stronę."); $("note").dataset.kind = "load"; }
   }
+  if (!$("modal").hidden) renderModal();
   render();
 }
 
@@ -231,9 +342,8 @@ async function save() {
   saving = true; render();
   try {
     await api("rpc/cast_vote", { method: "POST", body: JSON.stringify({ p_guest: guest, p_dishes: [...picks] }) });
-    saveMine(guest);
     votes.set(guest, [...picks]);
-    showResults = true; note("");
+    note("");
   } catch {
     note("Nie udało się zapisać głosu. Sprawdź połączenie i spróbuj jeszcze raz.");
   }
@@ -242,56 +352,102 @@ async function save() {
 }
 
 // ---- Render ----
-function render() {
-  const n = votes.size;
-  $("count").textContent = loaded
-    ? (n ? `Zagłosowało już ${n} z ${GUESTS.length} ${pl(GUESTS.length, "osoby", "osób", "osób")}.` : "Nikt jeszcze nie zagłosował. Bądź pierwszy.")
-    : "Wczytuję głosy…";
-  $("guest-sum").textContent = `${GUESTS.length} ${pl(GUESTS.length, "osoba", "osoby", "osób")}`;
-
-  radios.forEach(r => {
-    r.disabled = saving;
-    r.checked = r.value === guest;
-    r.parentElement.querySelector("small").textContent = votes.has(r.value) ? "✓" : "";
-  });
-  boxes.forEach(b => { b.checked = picks.has(b.value); b.disabled = saving || !guest; });
-
-  const editing = guest && votes.has(guest);
-  $("done").hidden = !editing;
-  if (editing) $("done").textContent = `Głos: ${guest} jest zapisany. Możesz zmienić zaznaczenie i kliknąć „Zapisz zmiany”.`;
-
-  const k = picks.size, t = $("bar-text"); t.textContent = "";
-  if (!guest) t.append("Najpierw wybierz swoje imię.");
-  else { const b = el("b", null, k); t.append("Wybrane: ", b, ` z ${TOTAL}`); }
-  t.append(el("small", null, "Tradycja mówi o 12 potrawach"));
-  const same = editing && sameSet(votes.get(guest), picks);
-  $("go").textContent = saving ? "Zapisuję…" : editing ? (same ? "Zapisano" : "Zapisz zmiany") : "Oddaj głos";
-  $("go").disabled = !guest || k === 0 || saving || same || !loaded;
-
-  $("show-results").hidden = showResults;
-  $("results").hidden = !showResults;
-  if (showResults) renderResults();
-}
 function sameSet(arr, set) { return arr && arr.length === set.size && arr.every(x => set.has(x)); }
 
-function renderResults() {
+function render() {
   const n = votes.size;
-  $("res-sum").textContent = `${n} ${pl(n, "głosujący", "głosujących", "głosujących")}`;
-  const tally = new Map([...DISHES.keys()].map(id => [id, 0]));
-  votes.forEach(list => list.forEach(d => tally.set(d, tally.get(d) + 1)));
-  const order = [...tally].sort((a, b) => b[1] - a[1] || DISHES.get(a[0]).name.localeCompare(DISHES.get(b[0]).name, "pl"));
-  const ol = $("rank"); ol.textContent = "";
-  order.forEach(([id, c], i) => {
-    if (i === 12) ol.append(el("li", "cut", "12 potraw"));
-    const li = el("li", "row" + (i < 12 && c > 0 ? " top" : "") + (c === 0 ? " zero" : ""));
-    const name = el("div", "name", DISHES.get(id).name); name.append(el("small", null, DISHES.get(id).course));
-    const num = el("div", "num", `${c} ${pl(c, "głos", "głosy", "głosów")}` + (n ? ` · ${Math.round(c / n * 100)}%` : ""));
-    const tr = el("div", "track"); const f = el("div", "fill"); f.style.width = (n ? c / n * 100 : 0) + "%"; tr.append(f);
-    li.append(name, num, tr); ol.append(li);
-  });
+  $("count").textContent = loaded ? `Zagłosowało ${n} z ${GUESTS.length} ${pl(GUESTS.length, "osoby", "osób", "osób")}` : "Wczytuję głosy…";
+  $("who").hidden = !guest;
+  $("who-name").textContent = guest || "";
+
+  $("tab-vote").setAttribute("aria-selected", view === "vote");
+  $("tab-preview").setAttribute("aria-selected", view === "preview");
+  $("view-vote").hidden = view !== "vote";
+  $("view-preview").hidden = view !== "preview";
+
+  boxes.forEach(b => { b.checked = picks.has(b.value); b.disabled = saving || !guest; });
+  const editing = guest && votes.has(guest);
+  $("done").hidden = !editing;
+  if (editing) $("done").textContent = `Twój głos jest zapisany. Możesz zmienić zaznaczenie i kliknąć „Zapisz zmiany”.`;
+
+  $("bar").hidden = view !== "vote" || !guest;
+  const k = picks.size, t = $("bar-text"); t.textContent = "";
+  const b = el("b", null, k); t.append("Wybrane: ", b, ` z ${TOTAL}`);
+  t.append(el("small", null, "Tradycja mówi o 12 potrawach"));
+  const same = editing && sameSet(votes.get(guest), picks);
+  $("go").textContent = saving ? "Zapisuję…" : editing ? (same ? "Zapisano ✓" : "Zapisz zmiany") : "Oddaj głos";
+  $("go").disabled = !guest || k === 0 || saving || same || !loaded;
+
+  if (view === "preview") renderPreview();
 }
 
+function renderPreview() {
+  $("by-dish").setAttribute("aria-selected", prevMode === "dish");
+  $("by-person").setAttribute("aria-selected", prevMode === "person");
+  $("prev-dish").hidden = prevMode !== "dish";
+  $("prev-person").hidden = prevMode !== "person";
+  const n = votes.size;
+
+  if (prevMode === "dish") {
+    $("res-sum").textContent = `${n} ${pl(n, "głosujący", "głosujących", "głosujących")}`;
+    const who = new Map(ORDER.map(id => [id, []]));
+    GUESTS.forEach(g => (votes.get(g) || []).forEach(d => who.get(d).push(g)));
+    const order = [...who].sort((a, b) => b[1].length - a[1].length || ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
+    const ol = $("rank"); ol.textContent = "";
+    order.forEach(([id, names], i) => {
+      const c = names.length;
+      if (i === 12) ol.append(el("li", "cut", "12 potraw"));
+      const li = el("li", "row" + (i < 12 && c > 0 ? " top" : "") + (c === 0 ? " zero" : ""));
+      const name = el("div", "name", DISHES.get(id).name); name.append(el("small", null, DISHES.get(id).course));
+      const num = el("div", "num", `${c} ${pl(c, "głos", "głosy", "głosów")}` + (n ? ` · ${Math.round(c / n * 100)}%` : ""));
+      const tr = el("div", "track"); const f = el("div", "fill"); f.style.width = (n ? c / n * 100 : 0) + "%"; tr.append(f);
+      li.append(name, num, tr);
+      if (c) { const tags = el("div", "names"); names.forEach(g => tags.append(el("span", "tag", g))); li.append(tags); }
+      ol.append(li);
+    });
+  } else {
+    $("people-sum").textContent = `${n} z ${GUESTS.length}`;
+    const box = $("people"); box.textContent = "";
+    GUESTS.filter(g => votes.has(g)).forEach(g => {
+      const list = votes.get(g).slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+      const card = el("article", "person");
+      const h = el("h3", null, g); h.append(el("span", null, `${list.length} ${pl(list.length, "danie", "dania", "dań")}`));
+      const ul = el("ul"); list.forEach(d => ul.append(el("li", null, DISHES.get(d).name)));
+      card.append(h, ul); box.append(card);
+    });
+    if (!n) box.append(el("div", "waiting", "Nikt jeszcze nie zagłosował."));
+    const todo = GUESTS.filter(g => !votes.has(g));
+    $("waiting").textContent = todo.length ? "Czekamy jeszcze na: " + todo.join(", ") : "Wszyscy zagłosowali.";
+  }
+}
+
+// ---- Snow ----
+(function snow() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("snow"), ctx = cv.getContext("2d");
+  let w, h, flakes = [];
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(90, w * h / 12000));
+    flakes = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + 0.6, s: Math.random() * 0.6 + 0.3, p: Math.random() * 6.28 }));
+  }
+  function tick() {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = "rgba(244, 241, 234, 0.75)";
+      for (const f of flakes) {
+        f.y += f.s; f.p += 0.01; f.x += Math.sin(f.p) * 0.3;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", size); size(); tick();
+})();
+
 render();
+openModal();
 refresh();
 setInterval(() => { if (!document.hidden && !saving) refresh(); }, 20000);
 </script>
